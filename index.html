@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Customer Scanner</title>
+<style>
+:root{--bg:#eef3f1;--sf:#fff;--tx:#17302b;--mu:#5d746e;--ac:#1d6b5c;--on:#fff;--ln:#cfdcd8;--wn:#b0392a;--au:#fff6d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1917;--sf:#16251f;--tx:#e3efec;--mu:#9bb3ad;--ac:#5cc4ae;--on:#08201a;--ln:#2a413b;--wn:#ef8878;--au:#3a3418;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1917;--sf:#16251f;--tx:#e3efec;--mu:#9bb3ad;--ac:#5cc4ae;--on:#08201a;--ln:#2a413b;--wn:#ef8878;--au:#3a3418;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif;padding:calc(56px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom))}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--ac);color:var(--on)}
+header b{flex:1;font-size:1.05rem}
+header button{margin:0;padding:5px 11px;background:transparent;color:var(--on);border-color:var(--on);font-size:.85rem}
+#net{font-size:.75rem;padding:2px 9px;border-radius:10px;background:var(--on);color:var(--ac)}
+main{max-width:640px;margin:auto;padding:12px}
+.pg{display:grid;gap:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px}
+h2{font-size:1rem;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+h2 i{font-style:normal;background:var(--ac);color:var(--on);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:.8rem}
+.note{font-size:.82rem;color:var(--mu);margin:4px 0}
+label{display:block;font-size:.86rem;color:var(--mu);margin-top:9px}
+input,textarea{width:100%;padding:10px 11px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+input.auto,textarea.auto{background:var(--au);border-color:var(--ac)}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac)}
+button{font:inherit;padding:10px 15px;border-radius:9px;border:1px solid var(--ac);background:var(--ac);color:var(--on);cursor:pointer;margin:10px 8px 0 0}
+button.g{background:transparent;color:var(--ac)}button.d{background:transparent;color:var(--wn);border-color:var(--wn)}button:disabled{opacity:.5}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sides button{width:100%;margin:0;height:46px}
+.sides img{width:100%;height:120px;object-fit:contain;background:var(--bg);border:1px dashed var(--ln);border-radius:9px;margin-top:6px}
+.item{border-top:1px solid var(--ln);padding:9px 0;font-size:.9rem}
+.tag{font-size:.72rem;padding:1px 8px;border-radius:10px;border:1px solid currentColor;margin-left:6px}
+.ok{color:var(--ac)}.no{color:var(--wn)}
+#msg{min-height:1.4em;font-size:.88rem;margin:6px 0 0}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;margin:0;border:0;border-radius:0;background:transparent;color:var(--mu);padding:12px 4px}
+nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+.chk{display:flex;gap:9px;align-items:center;font-size:.9rem;color:var(--tx)}.chk input{width:auto}
+</style>
+</head>
+<body>
+<header><b data-i="app"></b><span id="net"></span><button id="lg"></button><button id="th"></button></header>
+<main>
+<div class="pg" id="p-scan">
+<div class="card">
+<h2><i>1</i><span data-i="s1"></span></h2>
+<div class="sides">
+<div><button id="bf" data-i="front"></button><input type="file" id="ff" accept="image/*" capture="environment" hidden><img id="pf" alt="" hidden></div>
+<div><button id="bb" data-i="back"></button><input type="file" id="fb" accept="image/*" capture="environment" hidden><img id="pb" alt="" hidden></div>
+</div>
+<button class="g" id="ocr" data-i="read"></button>
+<p class="note" data-i="hint"></p><p id="msg"></p>
+</div>
+<div class="card">
+<h2><i>2</i><span data-i="s2"></span></h2>
+<p class="note" data-i="verify"></p>
+<label><span data-i="nid"></span><input id="nid" inputmode="numeric" autocomplete="off"></label>
+<label><span data-i="dob"></span><input type="date" id="dob"></label>
+<label><span data-i="nbn"></span><input id="nbn"></label>
+<label><span data-i="nen"></span><input id="nen"></label>
+<label><span data-i="fn"></span><input id="fn"></label>
+<label><span data-i="mn"></span><input id="mn"></label>
+<label><span data-i="ad"></span><textarea id="ad" rows="2"></textarea></label>
+<label><span data-i="by"></span><input id="by" autocomplete="off"></label>
+<label class="chk" style="margin-top:14px"><input type="checkbox" id="cs"><span data-i="consent"></span></label>
+<button id="sv" data-i="save"></button><button class="g" id="rs" data-i="clear"></button>
+</div>
+</div>
+<div class="pg" id="p-rec" hidden>
+<div class="card">
+<h2><span data-i="records"></span><span class="note" id="cnt"></span></h2>
+<div id="list"></div>
+<button id="sy" data-i="sync"></button>
+<p id="msg2" class="note"></p>
+</div>
+</div>
+<div class="pg" id="p-adm" hidden>
+<div class="card" id="lock">
+<h2 data-i="admT"></h2><p class="note" data-i="admN"></p>
+<label><span data-i="pw"></span><input id="pw" type="password" autocomplete="off"></label>
+<button id="un" data-i="unlock"></button><p id="msg3" class="note no"></p>
+</div>
+<div id="adm" class="pg" hidden>
+<div class="card">
+<h2 data-i="gs"></h2>
+<label><span data-i="url"></span><input id="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+<label><span data-i="key"></span><input id="key" type="password" autocomplete="off"></label>
+<button id="sc" data-i="saveC"></button><button class="g" id="ts" data-i="test"></button>
+<p id="msg4" class="note"></p>
+</div>
+<div class="card">
+<h2 data-i="data"></h2>
+<button id="xl" data-i="excel"></button><button class="d" id="cl" data-i="clrS"></button>
+</div>
+<div class="card">
+<h2 data-i="secu"></h2>
+<label><span data-i="npw"></span><input id="np" type="password" autocomplete="off"></label>
+<button class="g" id="cp" data-i="chPw"></button><button class="d" id="lk" data-i="lockB"></button>
+</div>
+</div>
+</div>
+</main>
+<nav><button id="n-scan" class="on" data-i="tScan"></button><button id="n-rec" data-i="tRec"></button><button id="n-adm" data-i="tAdm"></button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+function $(i){return document.getElementById(i)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){}return ""}
+var T={en:{app:"Customer Scanner",tScan:"Scan",tRec:"Records",tAdm:"Admin",s1:"Scan the ID card",front:"Front side",back:"Back side",read:"Read card details (OCR)",hint:"Place the card flat, in good light, filling the frame. If the camera or OCR fails, type the details by hand.",s2:"Check and save",verify:"Highlighted fields were read automatically. Compare each with the card.",nid:"NID number",dob:"Date of birth",nbn:"Name (Bangla)",nen:"Name (English)",fn:"Father's name",mn:"Mother's name",ad:"Address",by:"Collected by (your name)",consent:"The customer agreed to have these details stored",save:"Save on this phone",clear:"Clear form",records:"Saved records",sync:"Sync data to Google Sheet",empty:"No records yet. Scan a card to begin.",del:"Delete",delC:"Delete this record?",synced:"Synced",pending:"Pending",admT:"Admin area",admN:"Only the admin can open this area.",pw:"Password",unlock:"Unlock",wrong:"Wrong password.",gs:"Google Sheet connection",url:"Apps Script web app link",key:"Secret key (same as in the script)",saveC:"Save connection",test:"Test connection",data:"Data",excel:"Download Excel (.xlsx)",clrS:"Remove synced records from this phone",secu:"Security",npw:"New password (at least 6 characters)",chPw:"Change password",lockB:"Lock",needImg:"Take a photo of the card first.",offOcr:"Reading the card needs internet the first time. Type by hand, or try again online.",ocrWait:"Downloading language files (first time only, may take a minute)...",ocrDone:" fields filled. Please check them against the card.",ocrNone:"Could not read the text. Retake the photo in better light or type by hand.",ocrErr:"Could not read the card. Reason: ",needC:"Tick the consent box first.",needN:"Enter the NID number.",dup:"This NID is already saved. Save again?",savedOk:"Saved on this phone.",noUrl:"The admin has not set up the Google Sheet yet.",offSync:"You are offline. Sync when you are back online.",syncing:"Syncing...",syncOk:" records sent to Google Sheet.",syncFail:"Sync failed. Check the connection and try again.",nothing:"Nothing new to sync.",connOk:"Connection works.",connFail:"Could not reach the script. Check the link and deployment access.",pwShort:"Password is too short.",pwOk:"Password changed.",connSaved:"Connection saved.",cleared:" synced records removed.",online:"Online",offline:"Offline",pend:"Pending: "},
+bn:{app:"গ্রাহক স্ক্যানার",tScan:"স্ক্যান",tRec:"রেকর্ড",tAdm:"অ্যাডমিন",s1:"আইডি কার্ড স্ক্যান",front:"সামনের অংশ",back:"পিছনের অংশ",read:"কার্ডের লেখা পড়ুন (OCR)",hint:"কার্ড সমতলে রেখে, ভালো আলোয়, ফ্রেম ভরে ছবি তুলুন। ক্যামেরা বা OCR না চললে হাতে লিখুন।",s2:"মিলিয়ে সংরক্ষণ",verify:"হলুদ ঘরগুলো নিজে থেকে পড়া হয়েছে। প্রতিটি কার্ডের সঙ্গে মিলিয়ে নিন।",nid:"NID নম্বর",dob:"জন্মতারিখ",nbn:"নাম (বাংলা)",nen:"Name (English)",fn:"পিতার নাম",mn:"মাতার নাম",ad:"ঠিকানা",by:"সংগ্রহকারী (আপনার নাম)",consent:"গ্রাহক তথ্য সংরক্ষণে সম্মতি দিয়েছেন",save:"ফোনে সংরক্ষণ করুন",clear:"ঘর খালি করুন",records:"সংরক্ষিত রেকর্ড",sync:"সিঙ্ক ডেটা (Google Sheet)",empty:"এখনো কোনো রেকর্ড নেই। কার্ড স্ক্যান করে শুরু করুন।",del:"মুছুন",delC:"এই রেকর্ড মুছবেন?",synced:"সিঙ্ক হয়েছে",pending:"অসিঙ্ক",admT:"অ্যাডমিন অংশ",admN:"শুধু অ্যাডমিন এই অংশ খুলতে পারবেন।",pw:"পাসওয়ার্ড",unlock:"খুলুন",wrong:"পাসওয়ার্ড ভুল।",gs:"Google Sheet সংযোগ",url:"Apps Script ওয়েব অ্যাপ লিঙ্ক",key:"গোপন কী (Script-এর সঙ্গে একই)",saveC:"সংযোগ সংরক্ষণ",test:"সংযোগ পরীক্ষা",data:"ডেটা",excel:"Excel (.xlsx) ডাউনলোড",clrS:"সিঙ্ক হওয়া রেকর্ড ফোন থেকে সরান",secu:"নিরাপত্তা",npw:"নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",chPw:"পাসওয়ার্ড বদলান",lockB:"লক করুন",needImg:"আগে কার্ডের ছবি তুলুন।",offOcr:"প্রথমবার কার্ড পড়তে ইন্টারনেট লাগে। হাতে লিখুন বা অনলাইনে আবার চেষ্টা করুন।",ocrWait:"ভাষার ফাইল নামছে (শুধু প্রথমবার, ১-২ মিনিট লাগতে পারে)...",ocrDone:"টি ঘর পূরণ হয়েছে। কার্ডের সঙ্গে মিলিয়ে নিন।",ocrNone:"লেখা পড়া যায়নি। ভালো আলোয় আবার ছবি তুলুন বা হাতে লিখুন।",ocrErr:"কার্ড পড়া যায়নি। কারণ: ",needC:"আগে সম্মতির ঘরে টিক দিন।",needN:"NID নম্বর লিখুন।",dup:"এই NID আগে থেকেই আছে। আবার সংরক্ষণ করবেন?",savedOk:"ফোনে সংরক্ষণ হয়েছে।",noUrl:"অ্যাডমিন এখনো Google Sheet সংযোগ দেননি।",offSync:"আপনি অফলাইনে আছেন। অনলাইনে এসে সিঙ্ক করুন।",syncing:"সিঙ্ক হচ্ছে...",syncOk:"টি রেকর্ড Google Sheet-এ গেছে।",syncFail:"সিঙ্ক হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",nothing:"সিঙ্ক করার মতো নতুন কিছু নেই।",connOk:"সংযোগ ঠিক আছে।",connFail:"Script-এ পৌঁছানো যায়নি। লিঙ্ক ও ডিপ্লয়ের অ্যাক্সেস দেখুন।",pwShort:"পাসওয়ার্ড খুব ছোট।",pwOk:"পাসওয়ার্ড বদলানো হয়েছে।",connSaved:"সংযোগ সংরক্ষিত।",cleared:"টি সিঙ্ক হওয়া রেকর্ড সরানো হয়েছে।",online:"অনলাইন",offline:"অফলাইন",pend:"অসিঙ্ক: "}};
+var lang=ls("lang")||"en",F=["nid","dob","nbn","nen","fn","mn","ad"],img={f:"",b:""},db,adminOn=false;
+function t(k){return T[lang][k]||k}
+function say(id,k,bad,x){var e=$(id);e.textContent=(k in T[lang]?t(k):k)+(x||"");e.className=(id=="msg"||id=="msg2"||id=="msg4"?"note ":"note ")+(bad?"no":"ok")}
+function apply(){
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=t(e.dataset.i)});
+$("lg").textContent=lang=="en"?"বাংলা":"English";
+var d=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");$("th").textContent=d=="dark"?"☀":"☾";
+net();render()}
+$("lg").onclick=function(){lang=lang=="en"?"bn":"en";ls("lang",lang);apply()};
+function setTheme(v){document.documentElement.dataset.theme=v;ls("theme",v)}
+if(ls("theme"))document.documentElement.dataset.theme=ls("theme");
+$("th").onclick=function(){var d=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");setTheme(d=="dark"?"light":"dark");apply()};
+function net(){$("net").textContent=navigator.onLine?t("online"):t("offline")}
+addEventListener("online",net);addEventListener("offline",net);
+function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+// tabs
+function go(n){["scan","rec","adm"].forEach(function(x){$("p-"+x).hidden=x!==n;$("n-"+x).classList.toggle("on",x===n)});if(n!=="adm")lock();window.scrollTo(0,0)}
+["scan","rec","adm"].forEach(function(x){$("n-"+x).onclick=function(){go(x)}});
+// db
+function open(){return new Promise(function(res,rej){var r=indexedDB.open("cust",1);r.onupgradeneeded=function(){r.result.createObjectStore("r",{keyPath:"id"})};r.onsuccess=function(){db=r.result;res()};r.onerror=rej})}
+function all(){return new Promise(function(res){var q=db.transaction("r").objectStore("r").getAll();q.onsuccess=function(){res(q.result.sort(function(a,b){return a.ts-b.ts}))}})}
+function put(o){return new Promise(function(res){var x=db.transaction("r","readwrite");x.objectStore("r").put(o);x.oncomplete=res})}
+function del(id){return new Promise(function(res){var x=db.transaction("r","readwrite");x.objectStore("r").delete(id);x.oncomplete=res})}
+async function render(){
+if(!db)return;var a=await all(),p=a.filter(function(r){return !r.sy}).length;
+$("cnt").textContent=" ("+a.length+") "+t("pend")+p;
+$("list").innerHTML=a.slice().reverse().map(function(r){return '<div class="item"><b>'+esc(r.nbn||r.nen)+'</b> · '+esc(r.nid)+'<span class="tag '+(r.sy?'ok">'+t("synced"):'no">'+t("pending"))+'</span>'+(r.sy?'':' <button class="d" data-i="'+r.id+'" style="margin:0 0 0 8px;padding:2px 10px">'+t("del")+'</button>')+'</div>'}).join("")||'<p class="note">'+t("empty")+'</p>'}
+// capture
+function shrink(file){return new Promise(function(res){var im=new Image();im.onload=function(){var s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c.toDataURL("image/jpeg",.85))};im.src=URL.createObjectURL(file)})}
+[["f","pf"],["b","pb"]].forEach(function(p){
+$("b"+(p[0]=="f"?"f":"b")).onclick=function(){$("f"+p[0]).click()};
+$("f"+p[0]).onchange=async function(e){var f=e.target.files[0];if(!f)return;img[p[0]]=await shrink(f);$(p[1]).src=img[p[0]];$(p[1]).hidden=false;e.target.value=""}});
+// OCR
+function bn2en(s){return s.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)})}
+var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function pad(n){return ("0"+n).slice(-2)}
+function parse(raw){
+var L=bn2en(raw).split(/\n/).map(function(x){return x.replace(/\s+/g," ").trim()}).filter(Boolean),o={},i,m;
+function val(i,re){var r=L[i].replace(re,"").replace(/^[\s:：|\-]+/,"").trim();return r.length>1?r:(L[i+1]||"").trim()}
+// NID number
+var best="";L.forEach(function(l){var g=l.match(/\d[\d ]{8,22}\d/g)||[];g.forEach(function(x){var n=x.replace(/ /g,"");if(/^(\d{10}|\d{13}|\d{17})$/.test(n)&&(!best||/NID|ID/i.test(l)))best=n})});if(best)o.nid=best;
+// DOB
+var txt=L.join("\n");
+m=txt.match(/Birth[^0-9\n]*(\d{1,2})\s*([A-Za-z]{3})[A-Za-z]*,?\s*(\d{4})/i)||txt.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*,?\s+(\d{4})/i);
+if(m&&MON[m[2].toLowerCase()])o.dob=m[3]+"-"+pad(MON[m[2].toLowerCase()])+"-"+pad(m[1]);
+else{m=txt.match(/(\d{2})(\d{2})(\d{2})\d[MF<]\d{6}\d?\s*BGD/);if(m){var yy=+m[1],cy=+(new Date().getFullYear()+"").slice(2);o.dob=((yy<=cy?2000:1900)+yy)+"-"+m[2]+"-"+m[3]}}
+// English name
+var ni=-1;for(i=0;i<L.length;i++)if(/^Na?me\b/i.test(L[i])){ni=i;break}
+if(ni>=0){var e=val(ni,/^Na?me\b/i);if(/^[A-Za-z][A-Za-z.\- ]+$/.test(e))o.nen=e}
+// Bangla name
+for(i=0;i<L.length;i++)if(/^নাম(?![ঀ-৿])/.test(L[i])){var b=val(i,/^নাম(?![ঀ-৿])/);if(b)o.nbn=b;break}
+if(!o.nbn&&ni>0&&/[ঀ-৿]/.test(L[ni-1])&&!/জাতীয়|সরকার|গণপ্রজাতন্ত্রী|পরিচয়/.test(L[ni-1]))o.nbn=L[ni-1];
+// parents
+for(i=0;i<L.length;i++){if(/^পিতা(?![ঀ-৿])/.test(L[i])&&!o.fn)o.fn=val(i,/^পিতা(?![ঀ-৿])/);if(/^মাতা(?![ঀ-৿])/.test(L[i])&&!o.mn)o.mn=val(i,/^মাতা(?![ঀ-৿])/)}
+// address
+for(i=0;i<L.length;i++)if(/^ঠিকানা/.test(L[i])){var p=[L[i].replace(/^ঠিকানা[:\s]*/,"")];for(var k=i+1;k<L.length&&k<i+5;k++){if(/রক্তের|Blood|জন্মস্থান|Place of Birth|<<|^I<|Issue|^\d{10,}/i.test(L[k]))break;p.push(L[k])}var a=p.join(" ").replace(/\s+/g," ").trim();if(a)o.ad=a;break}
+return o}
+function prep(src){return new Promise(function(r){var im=new Image();im.onload=function(){var s=1800/Math.max(im.width,im.height),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;var x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height),p=d.data,h=[],n=p.length/4,i,g;for(i=0;i<256;i++)h[i]=0;for(i=0;i<p.length;i+=4){g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0;p[i]=g;h[g]++}var lo=0,hi=255,a=0;while(a<n*.02&&lo<255)a+=h[lo++];a=0;while(a<n*.02&&hi>0)a+=h[hi--];var k=255/Math.max(1,hi-lo);for(i=0;i<p.length;i+=4){g=Math.max(0,Math.min(255,(p[i]-lo)*k));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);r(c.toDataURL("image/png"))};im.src=src})}
+$("ocr").onclick=async function(){
+if(!img.f&&!img.b){say("msg","needImg",1);return}
+this.disabled=true;
+try{
+if(!window.Tesseract){
+if(!navigator.onLine){say("msg","offOcr",1);this.disabled=false;return}
+var SRC=["https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js","https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"];
+for(var i=0;i<SRC.length&&!window.Tesseract;i++)await new Promise(function(r){var s=document.createElement("script");s.src=SRC[i];s.onload=r;s.onerror=r;document.head.appendChild(s)});
+if(!window.Tesseract)throw new Error("library")}
+say("msg","ocrWait");
+var w=await Tesseract.createWorker(["ben","eng"],1,{logger:function(m){if(m.status&&m.progress!=null)$("msg").textContent="OCR: "+m.status+" "+Math.round(m.progress*100)+"%"}}),txt="";
+for(var k of [img.f,img.b])if(k)txt+="\n"+(await w.recognize(await prep(k))).data.text;
+await w.terminate();
+var o=parse(txt),c=0;F.forEach(function(f){if(o[f]){$(f).value=o[f];$(f).classList.add("auto");c++}});
+if(c)say("msg",lang=="en"?c+t("ocrDone"):c+t("ocrDone"));else say("msg","ocrNone",1)
+}catch(e){say("msg","ocrErr",1,(e&&e.message)||"unknown")}
+this.disabled=false};
+F.forEach(function(f){$(f).addEventListener("input",function(){this.classList.remove("auto")})});
+// save
+function reset(){F.forEach(function(f){$(f).value="";$(f).classList.remove("auto")});$("cs").checked=false;img={f:"",b:""};$("pf").hidden=$("pb").hidden=true}
+$("rs").onclick=reset;$("by").value=ls("by");$("by").oninput=function(){ls("by",this.value)};
+$("sv").onclick=async function(){
+if(!$("cs").checked){say("msg","needC",1);return}
+if(!$("nid").value.trim()){say("msg","needN",1);return}
+var a=await all(),n=$("nid").value.trim();
+if(a.some(function(r){return r.nid===n})&&!confirm(t("dup")))return;
+var r={id:"R"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),sy:false,front:img.f,back:img.b,by:$("by").value.trim()};
+F.forEach(function(f){r[f]=$(f).value.trim()});await put(r);reset();say("msg","savedOk");render()};
+$("list").onclick=async function(e){var b=e.target.closest("button");if(b&&confirm(t("delC"))){await del(b.dataset.i);render()}};
+// admin
+function hh(x){var s="cs1:"+x,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
+var DEF="6821417360701076";
+function lock(){adminOn=false;$("adm").hidden=true;$("lock").hidden=false;$("url").value=$("key").value=$("pw").value="";$("msg3").textContent=""}
+$("un").onclick=function(){if(hh($("pw").value)===(ls("pwh")||DEF)){adminOn=true;$("lock").hidden=true;$("adm").hidden=false;$("url").value=ls("gs_url");$("key").value=ls("gs_key");$("pw").value=""}else{say("msg3","wrong",1)}};
+$("pw").onkeydown=function(e){if(e.key=="Enter")$("un").click()};
+$("lk").onclick=lock;
+$("sc").onclick=function(){ls("gs_url",$("url").value.trim());ls("gs_key",$("key").value);say("msg4","connSaved")};
+$("ts").onclick=async function(){try{var r=await fetch($("url").value.trim()+"?ping=1"),j=await r.json();say("msg4",j.ok?"connOk":"connFail",!j.ok)}catch(e){say("msg4","connFail",1)}};
+$("cp").onclick=function(){var n=$("np").value;if(n.length<6){say("msg4","pwShort",1);return}ls("pwh",hh(n));$("np").value="";say("msg4","pwOk")};
+$("cl").onclick=async function(){if(!adminOn)return;var a=(await all()).filter(function(r){return r.sy});for(var r of a)await del(r.id);say("msg4",lang=="en"?a.length+t("cleared"):a.length+t("cleared"));render()};
+var H=["ID","NID","Date of birth","Name (Bangla)","Name (English)","Father","Mother","Address","Collected by","Time"];
+$("xl").onclick=async function(){
+if(!adminOn)return;var a=await all();if(!a.length)return;
+var ws=XLSX.utils.aoa_to_sheet([H].concat(a.map(function(r){return [r.id,r.nid,r.dob,r.nbn,r.nen,r.fn,r.mn,r.ad,r.by||"",new Date(r.ts).toLocaleString()]})));
+ws["!cols"]=H.map(function(){return{wch:22}});a.forEach(function(r,i){var c=ws["B"+(i+2)];if(c){c.t="s";c.z="@"}});
+var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Customers");XLSX.writeFile(wb,"customers.xlsx")};
+// sync (users)
+$("sy").onclick=async function(){
+var u=ls("gs_url");if(!u){say("msg2","noUrl",1);return}
+if(!navigator.onLine){say("msg2","offSync",1);return}
+var a=(await all()).filter(function(r){return !r.sy});if(!a.length){say("msg2","nothing");return}
+this.disabled=true;say("msg2","syncing");
+try{
+var res=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:ls("gs_key"),rows:a.map(function(r){var o={id:r.id,by:r.by,time:new Date(r.ts).toLocaleString()};F.forEach(function(f){o[f]=r[f]});return o})})});
+var j=await res.json();if(!j.ok)throw new Error(j.error||"fail");
+for(var r of a){r.sy=true;await put(r)}say("msg2",a.length+t("syncOk"))
+}catch(e){say("msg2","syncFail",1)}
+this.disabled=false;render()};
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
+open().then(apply);apply();
+</script>
+</body>
+</html>
